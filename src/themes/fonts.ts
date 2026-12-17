@@ -1,4 +1,4 @@
-import type { FontId, FontSizePt } from '../model/types';
+import type { FontChoice, FontId, FontSizePt } from '../model/types';
 
 export type ScriptCoverage = 'greek' | 'cyrillic';
 
@@ -380,6 +380,19 @@ export function sanitizeFontName(value: unknown): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 80);
+}
+
+/** Maps a fontspec family name back to a catalog choice, or a custom family. */
+export function fontChoiceFromFamily(value: unknown): FontChoice | undefined {
+  const name = sanitizeFontName(value);
+  if (!name) return undefined;
+  const needle = name.toLowerCase();
+  const option = FONT_OPTIONS.find(
+    (entry) =>
+      entry.tex.toLowerCase().replace(/\s+/g, ' ') === needle ||
+      entry.label.toLowerCase().replace(/\s+/g, ' ') === needle,
+  );
+  return option ? { family: option.id } : { family: CUSTOM_FONT_ID, custom: name };
 }
 
 function fontOption(id: FontId): FontOption {

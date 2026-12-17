@@ -1,5 +1,6 @@
 import { normalizeHex } from './colors';
 import type { TikzDrawing, TikzPoint, TikzShape } from '../model/types';
+import { resolveFont } from '../themes/fonts';
 
 export const DEFAULT_STROKE = '#000000';
 export const DEFAULT_STROKE_WIDTH = 0.4;
@@ -295,9 +296,15 @@ function strokeOptions(shape: TikzShape, registry: ColorRegistry): string[] {
   return options;
 }
 
-function fontOption(size: number): string {
-  const points = size * MM_TO_PT;
-  return `font=\\fontsize{${ptValue(points)}pt}{${ptValue(points * 1.2)}pt}\\selectfont`;
+function fontOption(shape: TikzShape): string {
+  // Inline \fontspec keeps the family readable in typed code, so the parser
+  // can recover it without consulting preamble macros.
+  const family = shape.font
+    ? resolveFont(shape.font.family, shape.font.custom ?? '').tex
+    : '';
+  const points = (shape.fontSize ?? DEFAULT_FONT_SIZE) * MM_TO_PT;
+  const familySwitch = family ? `\\fontspec{${family}}` : '';
+  return `font=${familySwitch}\\fontsize{${ptValue(points)}pt}{${ptValue(points * 1.2)}pt}\\selectfont`;
 }
 
 function rotationOption(shape: TikzShape, height: number): string | null {
@@ -323,7 +330,7 @@ function labelCommand(
   if (rotate) options.push(rotate);
   const textOpacity = opacityValue(shape.textOpacity);
   if (textOpacity) options.push(`text opacity=${textOpacity}`);
-  options.push(fontOption(shape.fontSize ?? DEFAULT_FONT_SIZE));
+  options.push(fontOption(shape));
   return `\\node[${options.join(',')}] at ${pointText(shapeCenter(shape), height)} {${escapeLatexText(
     text,
   )}};`;
@@ -338,7 +345,7 @@ function shapeCommand(shape: TikzShape, height: number, registry: ColorRegistry)
     if (shape.rotation) options.push(`rotate=${num(-shape.rotation)}`);
     const textOpacity = opacityValue(shape.textOpacity);
     if (textOpacity) options.push(`text opacity=${textOpacity}`);
-    options.push(fontOption(shape.fontSize ?? DEFAULT_FONT_SIZE));
+    options.push(fontOption(shape));
     const text = escapeLatexText(shape.text ?? '') || 'Text';
     return `\\node[${options.join(',')}] at ${pointText(shape, height)} {${text}};`;
   }

@@ -180,6 +180,8 @@ export interface TikzShape {
   fontSize?: number;
   /** Text colour for a label attached to a shape; defaults to black. */
   textColor?: string;
+  /** Face for this shape's text or label; omitted inherits the block face. */
+  font?: FontChoice;
   /** Clockwise rotation in degrees. */
   rotation?: number;
   /** Hex stroke colour; 'none' draws no outline. */

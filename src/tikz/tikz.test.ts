@@ -76,6 +76,39 @@ describe('tikz generator', () => {
     );
   });
 
+  it('writes an inline fontspec family for text shapes and labels', () => {
+    const code = generateTikzCode(
+      drawing([
+        {
+          id: 't',
+          kind: 'text',
+          x: 20,
+          y: 15,
+          text: 'Hi',
+          fontSize: 4,
+          font: { family: 'tex-gyre-termes' },
+        },
+        {
+          id: 'r',
+          kind: 'rect',
+          x: 5,
+          y: 5,
+          x2: 15,
+          y2: 10,
+          text: 'Box',
+          fontSize: 3,
+          font: { family: 'custom', custom: 'Bahnschrift' },
+        },
+      ]),
+    );
+    expect(code).toContain(
+      'font=\\fontspec{TeX Gyre Termes}\\fontsize{11.4pt}{13.7pt}\\selectfont',
+    );
+    expect(code).toContain(
+      'font=\\fontspec{Bahnschrift}\\fontsize{8.5pt}{10.2pt}\\selectfont',
+    );
+  });
+
   it('escapes plain text but keeps maths and commands', () => {
     expect(escapeLatexText('50% & $x_1$ \\alpha')).toBe('50\\% \\& $x_1$ \\alpha');
   });
@@ -277,6 +310,38 @@ describe('tikz parser', () => {
       y: 25,
     });
     expect(parsed.shapes[0].fontSize).toBeCloseTo(10 / 2.845276, 3);
+  });
+
+  it('parses fontspec families into font choices', () => {
+    const parsed = parseTikz(
+      [
+        '\\node[font=\\fontspec{TeX Gyre Heros}\\fontsize{10pt}{12pt}\\selectfont] at (40,25) {Hello};',
+        '\\node[font=\\fontspec{Bahnschrift}\\fontsize{6pt}{7pt}\\selectfont] at (10,10) {Custom};',
+      ].join('\n'),
+      { width: 80, height: 50 },
+    );
+    expect(parsed.shapes[0].font).toEqual({ family: 'tex-gyre-heros' });
+    expect(parsed.shapes[1].font).toEqual({ family: 'custom', custom: 'Bahnschrift' });
+  });
+
+  it('keeps label fonts through generated-code round trips', () => {
+    const source = drawing([
+      {
+        id: 'r',
+        kind: 'rect',
+        x: 10,
+        y: 10,
+        x2: 40,
+        y2: 30,
+        text: 'Flow',
+        fontSize: 3,
+        font: { family: 'latin-modern-roman' },
+      },
+    ]);
+    const parsed = parseTikz(generateTikzCode(source), source);
+    expect(parsed.unsupported).toBe(0);
+    expect(parsed.shapes).toHaveLength(1);
+    expect(parsed.shapes[0].font).toEqual({ family: 'latin-modern-roman' });
   });
 
   it('counts unsupported statements', () => {

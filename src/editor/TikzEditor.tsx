@@ -23,6 +23,7 @@ import {
 } from '../tikz/drawing';
 import { parseIntoDrawing } from '../tikz/parse';
 import { rotationTransform, shapeBounds, TikzSvg, type Bounds } from '../tikz/TikzSvg';
+import { FontPicker } from './FontPicker';
 import { useTikzEditorStore } from './tikzEditorStore';
 
 type Tool = 'select' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'path';
@@ -914,6 +915,11 @@ export function TikzEditor({
                         onChange={(event) => patchSelected({ fontSize: Number(event.target.value) })}
                       />
                     </Field>
+                    <FontPicker
+                      label="Text font"
+                      value={selected.font}
+                      onChange={(next) => patchSelected({ font: next })}
+                    />
                     <Field label={`Text opacity · ${selected.textOpacity ?? 100}%`}>
                       <input
                         type="range"
@@ -957,6 +963,11 @@ export function TikzEditor({
                             }
                           />
                         </Field>
+                        <FontPicker
+                          label="Label font"
+                          value={selected.font}
+                          onChange={(next) => patchSelected({ font: next })}
+                        />
                         <Field label="Label colour">
                           <div className="tikz-color-row">
                             <input

@@ -44,8 +44,9 @@ pixel-perfect renderer — the exported `.tex` file is always the source of trut
   action for ordinary in-flow content images.
 - **TikZ drawings** — a shape editor with lines, arrows, rectangles (including
   rounded corners), ellipses, freeform paths and text, plus a live TikZ code
-  pane. Shapes can carry labels, each paint has its own opacity, and new arrows
-  and paths magnetise to corners, edges and centres of existing shapes. Every
+  pane. Shapes and their labels can each pick a font from the theme catalog,
+  every paint has its own opacity, and new arrows and paths magnetise to
+  corners, edges and centres of existing shapes. Every
   shape keeps draggable geometry handles (line/arrow endpoints, rectangle and
   ellipse corners, path vertices), and connectors sitting on an anchor stay
   glued to it when the host shape moves. Drawings
@@ -331,7 +332,7 @@ Both open the same modal editor:
 | Area | What it does |
 | ---- | ------------ |
 | **Canvas** | Click-drag with **Line**, **Arrow**, **Rect** or **Ellipse**; **Text** places a label at the click point; **Path** records click-by-click points (press `Enter` to finish). Everything snaps to 0.5 mm. While **Magnet** is on, line, arrow and path points snap to the nearest corner, edge midpoint or centre of an existing shape (shown as dots on the canvas, with an orange ring on the active anchor); magnet anchors win over the grid and the toggle turns the behaviour off. Selecting a shape in **Select** mode shows draggable handles — both ends of a line or arrow, every vertex of a path, and the four corners of a rectangle or ellipse — so existing geometry can be reshaped without redrawing; handles use the same magnet and grid snapping. Every shape also carries a wider invisible click zone, so thin strokes and unfilled outlines are easy to grab. Lines, arrows and path points whose ends sit exactly on another shape's anchor stay glued when that shape is moved or resized. |
-| **Properties** | Text content, font size, stroke and fill colors, separate outline/fill opacity, line width, dashed, closed path, rectangle corner radius, rotation, X/Y/W/H, layer order, duplicate and delete. Lines and arrows can be switched between the two kinds. Rectangle, ellipse and closed-path shapes can also carry a centered label with its own size, colour and opacity. |
+| **Properties** | Text content, font family and size, stroke and fill colors, separate outline/fill opacity, line width, dashed, closed path, rectangle corner radius, rotation, X/Y/W/H, layer order, duplicate and delete. Lines and arrows can be switched between the two kinds. Rectangle, ellipse and closed-path shapes can also carry a centered label with its own font, size, colour and opacity. |
 | **TikZ code** | Live source for the drawing. Edit it by hand and press **Apply code** to parse it back onto the canvas, or **Regenerate** to replace the text with code generated from the shapes. The status line reports how many shapes were parsed and how many commands are unsupported. |
 
 The canvas is the source of truth until you apply hand-written code: a drawing
@@ -346,10 +347,14 @@ convention); the generator flips y so the exported picture has y pointing up, as
 TikZ expects. A new content drawing starts at 80×50 mm; a new layer drawing
 starts at 160×90 mm so that 100 % scale covers a 16:9 page.
 
-Labels, transparency and rounding all survive the round trip. A labelled
-rectangle is exported as its `filldraw`/`draw` command followed by a centred
-`\node`; generated labels carry a `name=bxlabel…` marker so **Apply code** folds
-them back into their host shape instead of leaving a loose text shape. Paint
+Labels, transparency, rounding and font choices all survive the round trip. A
+labelled rectangle is exported as its `filldraw`/`draw` command followed by a
+centred `\node`; generated labels carry a `name=bxlabel…` marker so **Apply
+code** folds them back into their host shape instead of leaving a loose text
+shape. A chosen face is written inline as
+`font=\fontspec{TeX Gyre Pagella}\fontsize{…}\selectfont`, so the parser can
+recover the family from typed code without preamble macros, and labels without
+a choice inherit the block/theme face. Paint
 opacity becomes `draw opacity`, `fill opacity` and `text opacity`, and a rounded
 rectangle becomes `rounded corners=…mm`.
 
@@ -639,8 +644,11 @@ supported, which makes the round trip a quick way to seed a new deck.
 - **TikZ drawing pipeline.** One shape model in millimetres feeds three
   consumers: an SVG renderer for the live canvas and thumbnails, a deterministic
   code generator, and a subset parser that maps hand-written TikZ back onto the
-  canvas. `drawing.code` is authoritative when present, so typed code reaches the
-  export verbatim; canvas edits clear it and regenerate. The same drawing can be
+  canvas. Per-shape font choices are emitted as inline `\fontspec{…}` inside the
+  node's `font=` option and parsed back the same way, so preview, export and
+  round-tripped code agree. `drawing.code` is authoritative when present, so
+  typed code reaches the export verbatim; canvas edits clear it and regenerate.
+  The same drawing can be
   a content block (a `\resizebox`-wrapped picture in frame flow) or a positioned
   layer node (scaled unit vectors inside the background/foreground stack).
 - **Robust project I/O.** `parseDeck()` validates and normalizes every field,
@@ -733,7 +741,7 @@ npm run typecheck
 npm run build
 ```
 
-The Vitest suite (224 tests in 9 files) covers theme resolution and color math,
+The Vitest suite (228 tests in 9 files) covers theme resolution and color math,
 image stack resolution and placement math, project validation and legacy
 migration, store operations, table editing/paste helpers, TikZ
 generation/parsing/anchors, LaTeX output (preamble, frames, blocks, code

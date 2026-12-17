@@ -1,7 +1,8 @@
 import { uid } from '../model/ids';
-import type { TikzDrawing, TikzPoint, TikzShape } from '../model/types';
+import type { FontChoice, TikzDrawing, TikzPoint, TikzShape } from '../model/types';
 import { normalizeHex, resolveColorName } from './colors';
 import { DEFAULT_FONT_SIZE } from './drawing';
+import { fontChoiceFromFamily } from '../themes/fonts';
 
 export interface ParsedTikz {
   shapes: TikzShape[];
@@ -264,6 +265,13 @@ function parseFontSize(options: Options): number | undefined {
   return undefined;
 }
 
+function parseFontChoice(options: Options): FontChoice | undefined {
+  const font = options.values.font;
+  if (!font) return undefined;
+  const match = /\\fontspec\{([^{}]*)\}/.exec(font);
+  return match ? fontChoiceFromFamily(match[1]) : undefined;
+}
+
 /** Opacity is 0–1, optionally written as a percentage; returns 0–100. */
 function parseOpacity(raw: string | undefined): number | undefined {
   if (raw === undefined) return undefined;
@@ -341,6 +349,7 @@ function parseNode(command: string, options: Options, defined: Record<string, st
     rotation: parseRotation(options),
     stroke,
     textOpacity: textOpacity !== undefined && textOpacity < 100 ? textOpacity : undefined,
+    font: parseFontChoice(options),
     attachedLabel: /^bxlabel/i.test(options.values.name ?? ''),
   };
 }
@@ -383,6 +392,7 @@ function attachLabels(
     host.fontSize = shape.fontSize;
     if (shape.stroke && shape.stroke !== 'none') host.textColor = shape.stroke;
     host.textOpacity = shape.textOpacity;
+    host.font = shape.font;
     consumed.add(shape.id);
   }
   return shapes

@@ -439,6 +439,41 @@ describe('parseDeck tikz', () => {
     });
     expect(block.drawing.shapes[0].textOpacity).toBeUndefined();
   });
+
+  it('keeps valid shape fonts and drops unknown ones', () => {
+    const raw = JSON.parse(JSON.stringify(createEmptyDeck())) as {
+      slides: Array<{ body: unknown[] }>;
+    };
+    raw.slides[1].body = [
+      {
+        id: 'tz3',
+        type: 'tikz',
+        name: 'Fonts',
+        drawing: {
+          width: 80,
+          height: 50,
+          shapes: [
+            { id: 't1', kind: 'text', x: 10, y: 10, text: 'Odd', font: { family: 'tex-gyre-termes' } },
+            {
+              id: 't2',
+              kind: 'text',
+              x: 20,
+              y: 10,
+              text: 'Custom',
+              font: { family: 'custom', custom: '  Bahnschrift  ' },
+            },
+            { id: 't3', kind: 'text', x: 30, y: 10, text: 'Bad', font: { family: 'no-such-face' } },
+          ],
+        },
+      },
+    ];
+    const block = parseDeck(raw)?.slides[1].body[0];
+    if (block?.type !== 'tikz') throw new Error('expected tikz block');
+    const shapes = block.drawing.shapes;
+    expect(shapes[0].font).toEqual({ family: 'tex-gyre-termes' });
+    expect(shapes[1].font).toEqual({ family: 'custom', custom: 'Bahnschrift' });
+    expect(shapes[2].font).toBeUndefined();
+  });
 });
 
 describe('parseDeck code blocks and font overrides', () => {

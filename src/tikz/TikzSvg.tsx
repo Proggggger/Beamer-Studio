@@ -2,6 +2,7 @@ import { useId, type PointerEvent } from 'react';
 import type { TikzDrawing, TikzShape } from '../model/types';
 import { DEFAULT_FONT_SIZE, DEFAULT_STROKE, DEFAULT_STROKE_WIDTH, isLabelHost } from './drawing';
 import { Inline } from '../render/inline';
+import { resolveFont } from '../themes/fonts';
 
 export interface Bounds {
   x: number;
@@ -49,6 +50,10 @@ export function rotationTransform(shape: TikzShape): string | undefined {
   return `rotate(${shape.rotation} ${cx} ${cy})`;
 }
 
+function fontFamilyCss(shape: TikzShape): string | undefined {
+  return shape.font ? resolveFont(shape.font.family, shape.font.custom ?? '').css : undefined;
+}
+
 function TextShape({ shape, htmlId }: { shape: TikzShape; htmlId: string }) {
   const size = shape.fontSize ?? DEFAULT_FONT_SIZE;
   const bounds = shapeBounds(shape);
@@ -74,6 +79,7 @@ function TextShape({ shape, htmlId }: { shape: TikzShape; htmlId: string }) {
           color: shape.stroke ?? DEFAULT_STROKE,
           opacity: (shape.textOpacity ?? 100) / 100,
           fontSize: `${size}px`,
+          fontFamily: fontFamilyCss(shape),
           lineHeight: 1.15,
           whiteSpace: 'nowrap',
           transform: shape.rotation ? `rotate(${shape.rotation}deg)` : undefined,
@@ -116,6 +122,7 @@ function ShapeLabel({
           color: shape.textColor ?? DEFAULT_STROKE,
           opacity: (shape.textOpacity ?? 100) / 100,
           fontSize: `${size}px`,
+          fontFamily: fontFamilyCss(shape),
           lineHeight: 1.15,
           whiteSpace: 'pre-wrap',
         }}

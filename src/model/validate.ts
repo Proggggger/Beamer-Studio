@@ -158,6 +158,8 @@ function validTikzShape(value: unknown): TikzShape | null {
     shape.strokeWidth = Math.round(Math.max(0, Math.min(5, value.strokeWidth)) * 20) / 20;
   }
   if (value.dashed === true) shape.dashed = true;
+  const font = validFontChoice(value.font);
+  if (font) shape.font = font;
   return shape;
 }
 
