@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDeckStore } from '../model/store';
 import { dataUrlToBlob, downloadBlob, downloadText, slugify } from '../export/download';
 import { collectImages, toLatex } from '../export/toLatex';
+import { downloadZip } from '../export/zip';
 import { resolveFont } from '../themes/fonts';
 import { languageOption } from '../themes/languages';
 
@@ -89,10 +90,18 @@ export function ExportDialog() {
           </button>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn"
             onClick={() => downloadText(filename, tex, 'application/x-tex;charset=utf-8')}
           >
             Download .tex
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            title="Download main.tex together with every referenced image"
+            onClick={() => void downloadZip(deck)}
+          >
+            Download .zip
           </button>
         </div>
         <pre className="code-view" tabIndex={0}>
@@ -102,8 +111,9 @@ export function ExportDialog() {
           <section className="export-images">
             <h3>Referenced image files</h3>
             <p className="muted small">
-              The .tex file references these names. Download them next to the .tex file before
-              compiling.
+              The .tex file references these names. Download the .zip to get them all next to
+              <code> main.tex</code>, or download them individually and place them next to the
+              .tex file.
             </p>
             <div className="export-image-list">
               {images.map((image) => (
@@ -126,8 +136,9 @@ export function ExportDialog() {
           </section>
         ) : null}
         <footer className="modal-foot muted small">
-          Compile with <code>xelatex {filename}</code> (the file starts with a{' '}
-          <code>% !TeX program = xelatex</code> comment). It uses fontspec and polyglossia, so
+          The .zip holds <code>main.tex</code> plus every image, ready for{' '}
+          <code>xelatex main.tex</code>; the file starts with a{' '}
+          <code>% !TeX program = xelatex</code> comment. It uses fontspec and polyglossia, so
           compile it with XeLaTeX rather than pdfLaTeX; the chosen font must be installed.
           {hasForegrounds ? (
             <>

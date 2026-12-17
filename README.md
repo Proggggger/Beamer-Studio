@@ -64,6 +64,8 @@ pixel-perfect renderer — the exported `.tex` file is always the source of trut
 - **Clean XeLaTeX export** — theme, colortheme, fontspec, polyglossia, custom
   colors, TikZ drawings and TikZ image layers are emitted as a ready-to-compile
   document.
+- **ZIP bundle** — one click downloads `main.tex` together with every referenced
+  image, ready to compile anywhere with `xelatex main.tex`.
 - **LaTeX import** — paste or open a Beamer `.tex` file and get an editable
   deck back: preamble metadata, themes, languages, frames, sections, lists,
   blocks, columns, tables, code, math and TikZ are mapped onto editor blocks,
@@ -416,7 +418,9 @@ Click **Export LaTeX** to open a syntax-highlighted viewer showing the complete
 document, line count and preamble summary. From there you can:
 
 - **Copy to clipboard**,
-- **Download the `.tex` file** (named after the deck title), and
+- **Download the `.tex` file** (named after the deck title),
+- **Download a `.zip`** holding `main.tex` and every referenced image beside it,
+  and
 - **Download each referenced image** listed under *Referenced image files*.
 
 ### What the exporter generates
@@ -497,8 +501,10 @@ A first-run PDF may show those images off-page; simply run the command again.
 ### Images, backgrounds, foregrounds, slide layers and TikZ drawings
 
 Images are embedded in the project JSON but cannot be embedded in LaTeX source.
-Download the referenced files from the export viewer and place them next to the
-`.tex` file before compiling. Content images are referenced like this:
+**Download .zip** bundles `main.tex` with every referenced image so the folder
+compiles as-is; with a plain `.tex` download, fetch the referenced files from the
+export viewer and place them next to the source before compiling. Content images
+are referenced like this:
 
 ```latex
 \includegraphics[width=0.70\textwidth]{chart.png}
@@ -766,10 +772,10 @@ npm run typecheck
 npm run build
 ```
 
-The Vitest suite (246 tests in 10 files) covers theme resolution and color math,
+The Vitest suite (250 tests in 11 files) covers theme resolution and color math,
 image stack resolution and placement math, project validation and legacy
 migration, store operations, slide drag-reorder index math, find and replace
-helpers, table editing/paste helpers, TikZ
+helpers, ZIP bundling of source and images, table editing/paste helpers, TikZ
 generation/parsing/anchors, LaTeX output (preamble, frames, blocks, code
 listings, tables, scoped font declarations and groups, images, background
 templates, foreground overlays, per-slide layers and TikZ drawings), and the
@@ -800,8 +806,8 @@ TikZ content and vector layers checked in the browser as well.
 - Sticky connections are inferred from exact anchor coincidence: connectors
   follow a shape while they sit on one of its anchors, and detach as soon as
   they are dragged off (or the host is edited through hand-written code).
-- Images are not embedded in `.tex` output — download them from the export
-  viewer and keep them beside the source file.
+- Images are not embedded in `.tex` output — use **Download .zip** to get them
+  beside `main.tex`, or fetch them from the export viewer.
 - LaTeX import is intentionally approximate: images arrive as placeholders,
   unknown environments are flattened to plain blocks, per-block colour and
   font overrides, template image layers and custom macros are not
