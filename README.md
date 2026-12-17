@@ -56,6 +56,11 @@ pixel-perfect renderer — the exported `.tex` file is always the source of trut
 - **16:9 and 4:3** decks with live thumbnails.
 - **Project files and autosave** — download/open a `.beamer.json` project with
   embedded images; edits are autosaved in the browser.
+- **Slide sorter and drag reorder** — drag thumbnails in the rail to rearrange
+  slides, or open the sorter grid for a numbered overview of long decks.
+- **Find and replace** — search every slide's titles, text, lists, block
+  titles, captions, tables, code and formulas, jump to any match, and replace
+  one occurrence or all of them as a single undo step.
 - **Clean XeLaTeX export** — theme, colortheme, fontspec, polyglossia, custom
   colors, TikZ drawings and TikZ image layers are emitted as a ready-to-compile
   document.
@@ -107,10 +112,11 @@ browser and start editing; changes are autosaved to `localStorage`.
 
 The editor is a single page with four regions:
 
-1. **Toolbar** — presentation title, New / Sample / Open / Save, undo/redo and
-   **Export LaTeX**.
+1. **Toolbar** — presentation title, New / Sample / Open / Save, **Find**,
+   undo/redo and **Export LaTeX**.
 2. **Slides rail** — `+ Title`, `+ Section` and `+ Frame` buttons, plus live
-   thumbnails.
+   thumbnails that can be dragged to reorder, and a **Sorter** grid for long
+   decks.
 3. **Canvas** — the selected slide, fitted to the window with zoom controls.
 4. **Side panel** — switch between **Design** (theme, colors, layout, images)
    and **Slide** (frame fields, per-slide images and the block tree).
@@ -121,9 +127,21 @@ A status bar shows editing hints and shortcuts.
 
 - Add **title**, **section** and **frame** slides.
 - Select a thumbnail to edit it; thumbnails update as you type.
-- Reorder with the arrow buttons, duplicate a slide, or delete it.
+- Reorder by dragging thumbnails (the same works in the sorter) or with the
+  arrow buttons, duplicate a slide, or delete it.
+- Open the **Sorter** for a grid of numbered thumbnails: drag slides there to
+  rearrange them, click one to jump to it.
 - In the Slide tab, choose the slide kind, edit the frame title/subtitle, and
   switch a frame between one column and two columns.
+
+### Find and replace
+
+Press **Ctrl+F** (or the toolbar's **Find** button) to search the whole deck:
+slide titles and subtitles, paragraphs, list items, block titles, captions,
+table cells, code listings and math source. TikZ drawing labels are not
+searched. Each hit shows where it lives and a snippet; click one to jump to its
+slide, replace it on its own, or replace every occurrence at once. Every replace
+is a single undo step (**Ctrl+Z**), and **Match case** narrows the search.
 
 ### Editing on the canvas
 
@@ -748,9 +766,10 @@ npm run typecheck
 npm run build
 ```
 
-The Vitest suite (228 tests in 9 files) covers theme resolution and color math,
+The Vitest suite (246 tests in 10 files) covers theme resolution and color math,
 image stack resolution and placement math, project validation and legacy
-migration, store operations, table editing/paste helpers, TikZ
+migration, store operations, slide drag-reorder index math, find and replace
+helpers, table editing/paste helpers, TikZ
 generation/parsing/anchors, LaTeX output (preamble, frames, blocks, code
 listings, tables, scoped font declarations and groups, images, background
 templates, foreground overlays, per-slide layers and TikZ drawings), and the

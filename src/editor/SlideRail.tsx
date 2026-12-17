@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { useDeckStore } from '../model/store';
+import { slideDropIndex, useDeckStore } from '../model/store';
 import type { SlideKind } from '../model/types';
 import { Inline } from '../render/inline';
 import { ScaledSlide } from '../render/SlideCanvas';
 import { resolveTheme } from '../themes/resolve';
+import { useSlideDrag } from './useSlideDrag';
 
 const THUMB_WIDTH = 168;
 
@@ -15,11 +16,21 @@ export function SlideRail() {
   const duplicateSlide = useDeckStore((state) => state.duplicateSlide);
   const deleteSlide = useDeckStore((state) => state.deleteSlide);
   const moveSlide = useDeckStore((state) => state.moveSlide);
+  const moveSlideTo = useDeckStore((state) => state.moveSlideTo);
+  const setShowSorter = useDeckStore((state) => state.setShowSorter);
   const theme = useMemo(
     () => resolveTheme(deck.theme, deck.aspect, deck.document.fontSize),
     [deck.theme, deck.aspect, deck.document.fontSize],
   );
   const scale = THUMB_WIDTH / theme.page.w;
+
+  const drag = useSlideDrag((dragId, targetId, side) => {
+    const slides = useDeckStore.getState().deck.slides;
+    const from = slides.findIndex((slide) => slide.id === dragId);
+    const over = slides.findIndex((slide) => slide.id === targetId);
+    if (from < 0 || over < 0) return;
+    moveSlideTo(dragId, slideDropIndex(from, over, side));
+  });
 
   const add = (kind: SlideKind) => addSlide(kind);
 
@@ -27,7 +38,17 @@ export function SlideRail() {
     <aside className="rail">
       <div className="rail-head">
         <span>Slides</span>
-        <span className="rail-count">{deck.slides.length}</span>
+        <div className="rail-head-tools">
+          <button
+            type="button"
+            className="btn btn-tiny"
+            title="Open the slide sorter"
+            onClick={() => setShowSorter(true)}
+          >
+            Sorter
+          </button>
+          <span className="rail-count">{deck.slides.length}</span>
+        </div>
       </div>
       <div className="rail-add">
         <button type="button" className="btn btn-tiny" onClick={() => add('title')}>
@@ -58,8 +79,17 @@ export function SlideRail() {
           return (
             <div
               key={slide.id}
-              className={`rail-item${selected ? ' is-selected' : ''}`}
+              className={`rail-item${selected ? ' is-selected' : ''}${
+                drag.draggingId === slide.id ? ' is-dragging' : ''
+              }${
+                drag.drop?.id === slide.id
+                  ? drag.drop.side === 'before'
+                    ? ' is-drop-before'
+                    : ' is-drop-after'
+                  : ''
+              }`}
               onClick={() => selectSlide(slide.id)}
+              {...drag.propsFor(slide.id)}
             >
               <div className="rail-thumb">
                 <ScaledSlide

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { DesignPanel } from './editor/DesignPanel';
 import { ExportDialog } from './editor/ExportDialog';
+import { FindDialog } from './editor/FindDialog';
 import { ImportDialog } from './editor/ImportDialog';
 import { Inspector } from './editor/Inspector';
 import { PreviewPane } from './editor/PreviewPane';
 import { SlideRail } from './editor/SlideRail';
+import { SlideSorter } from './editor/SlideSorter';
 import { TikzEditorHost } from './editor/TikzEditor';
 import { Toolbar } from './editor/Toolbar';
 import { downloadProject } from './model/projectIO';
@@ -52,6 +54,9 @@ export function App() {
       } else if (key === 's') {
         event.preventDefault();
         downloadProject(useDeckStore.getState().deck);
+      } else if (key === 'f') {
+        event.preventDefault();
+        useDeckStore.getState().setShowFind(true);
       } else if (key === 'e' && !typing) {
         event.preventDefault();
         useDeckStore.getState().setShowExport(true);
@@ -94,10 +99,14 @@ export function App() {
       </div>
       <div className="statusbar">
         <span>Double-click any text on the slide to edit its LaTeX source.</span>
-        <span className="statusbar-keys">Ctrl+Z undo · Ctrl+Shift+Z redo · Ctrl+S save project</span>
+        <span className="statusbar-keys">
+          Ctrl+Z undo · Ctrl+Shift+Z redo · Ctrl+F find & replace · Ctrl+S save project
+        </span>
       </div>
       <ExportDialog />
       <ImportDialog />
+      <FindDialog />
+      <SlideSorter />
       <TikzEditorHost />
     </div>
   );

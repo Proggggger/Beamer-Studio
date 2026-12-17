@@ -14,6 +14,7 @@ export function Toolbar() {
   const replaceDeck = useDeckStore((state) => state.replaceDeck);
   const setShowExport = useDeckStore((state) => state.setShowExport);
   const setShowImport = useDeckStore((state) => state.setShowImport);
+  const setShowFind = useDeckStore((state) => state.setShowFind);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const openFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -96,6 +97,14 @@ export function Toolbar() {
         </button>
       </div>
       <div className="toolbar-group">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setShowFind(true)}
+          title="Find and replace across slides (Ctrl+F)"
+        >
+          Find
+        </button>
         <button
           type="button"
           className="btn btn-icon"

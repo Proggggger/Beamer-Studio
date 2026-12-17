@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBlankSlide, createEmptyDeck } from './defaults';
-import { selectedSlide, useDeckStore } from './store';
+import { findMatches } from './search';
+import { selectedSlide, slideDropIndex, useDeckStore } from './store';
 import type { ListBlock } from './types';
 
 function reset(): void {
@@ -283,5 +284,65 @@ describe('history', () => {
     expect(state.past).toHaveLength(0);
     expect(state.future).toHaveLength(0);
     expect(state.selectedBlockId).toBeNull();
+  });
+});
+
+describe('drag reorder', () => {
+  it('computes drop indices with final-index semantics', () => {
+    expect(slideDropIndex(0, 2, 'after')).toBe(2);
+    expect(slideDropIndex(0, 2, 'before')).toBe(1);
+    expect(slideDropIndex(3, 0, 'before')).toBe(0);
+    expect(slideDropIndex(3, 0, 'after')).toBe(1);
+    expect(slideDropIndex(1, 2, 'after')).toBe(2);
+    expect(slideDropIndex(1, 2, 'before')).toBe(1);
+  });
+
+  it('moves a slide to an absolute index in both directions', () => {
+    const ids = useDeckStore.getState().deck.slides.map((slide) => slide.id);
+    useDeckStore.getState().moveSlideTo(ids[0], 1);
+    expect(useDeckStore.getState().deck.slides.map((slide) => slide.id)).toEqual([ids[1], ids[0]]);
+    useDeckStore.getState().moveSlideTo(ids[0], 0);
+    expect(useDeckStore.getState().deck.slides.map((slide) => slide.id)).toEqual(ids);
+  });
+
+  it('clamps out-of-range indices and ignores no-ops', () => {
+    const ids = useDeckStore.getState().deck.slides.map((slide) => slide.id);
+    useDeckStore.getState().moveSlideTo(ids[0], 99);
+    expect(useDeckStore.getState().deck.slides.map((slide) => slide.id)).toEqual([ids[1], ids[0]]);
+    useDeckStore.getState().moveSlideTo(ids[0], -5);
+    expect(useDeckStore.getState().deck.slides.map((slide) => slide.id)).toEqual(ids);
+    const deck = useDeckStore.getState().deck;
+    useDeckStore.getState().moveSlideTo(ids[0], 0);
+    expect(useDeckStore.getState().deck).toBe(deck);
+    useDeckStore.getState().moveSlideTo('no-such-slide', 1);
+    expect(useDeckStore.getState().deck).toBe(deck);
+  });
+});
+
+describe('find and replace actions', () => {
+  it('replaces across slides as a single undo step', () => {
+    expect(findMatches(useDeckStore.getState().deck, 'Start')).toHaveLength(1);
+    useDeckStore.getState().replaceAllText('Start', 'Begin');
+    const state = useDeckStore.getState();
+    expect(JSON.stringify(state.deck)).toContain('Begin writing here');
+    expect(JSON.stringify(state.deck)).not.toContain('Start writing here');
+    expect(state.past).toHaveLength(1);
+    state.undo();
+    expect(JSON.stringify(useDeckStore.getState().deck)).toContain('Start writing here');
+  });
+
+  it('replaces a single match and leaves the rest', () => {
+    const [match] = findMatches(useDeckStore.getState().deck, 'Start');
+    useDeckStore.getState().replaceTextMatch(match, 'Start', 'Begin');
+    expect(JSON.stringify(useDeckStore.getState().deck)).toContain('Begin writing here');
+    useDeckStore.getState().undo();
+    expect(JSON.stringify(useDeckStore.getState().deck)).toContain('Start writing here');
+  });
+
+  it('does not push history when a replacement changes nothing', () => {
+    const deck = useDeckStore.getState().deck;
+    useDeckStore.getState().replaceAllText('no-such-text', 'x');
+    expect(useDeckStore.getState().deck).toBe(deck);
+    expect(useDeckStore.getState().past).toHaveLength(0);
   });
 });

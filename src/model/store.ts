@@ -16,6 +16,7 @@ import {
 import { createBlankSlide, createEmptyDeck, createSampleDeck } from './defaults';
 import { uid } from './ids';
 import { loadDeck } from './persistence';
+import { replaceAll, replaceOne, type SearchMatch, type SearchOptions } from './search';
 import type {
   Aspect,
   Block,
@@ -48,6 +49,8 @@ interface DeckStore {
   designTab: DesignTab;
   showExport: boolean;
   showImport: boolean;
+  showSorter: boolean;
+  showFind: boolean;
   past: Deck[];
   future: Deck[];
   lastKey: string | null;
@@ -60,6 +63,8 @@ interface DeckStore {
   setDesignTab: (tab: DesignTab) => void;
   setShowExport: (open: boolean) => void;
   setShowImport: (open: boolean) => void;
+  setShowSorter: (open: boolean) => void;
+  setShowFind: (open: boolean) => void;
 
   updateMeta: (patch: Partial<DeckMeta>, key?: string) => void;
   updateDocument: (patch: Partial<DocumentSettings>, key?: string) => void;
@@ -74,8 +79,17 @@ interface DeckStore {
   duplicateSlide: (id: string) => string;
   deleteSlide: (id: string) => void;
   moveSlide: (id: string, direction: -1 | 1) => void;
+  moveSlideTo: (id: string, index: number) => void;
   updateSlide: (id: string, patch: Partial<Omit<Slide, 'id' | 'body'>>, key?: string) => void;
   setSlideLayout: (id: string, layout: SlideLayout) => void;
+
+  replaceAllText: (needle: string, replacement: string, options?: SearchOptions) => void;
+  replaceTextMatch: (
+    match: SearchMatch,
+    needle: string,
+    replacement: string,
+    options?: SearchOptions,
+  ) => void;
 
   addBlock: (type: BlockType, containerId?: string | null, side?: 'left' | 'right') => string;
   removeBlock: (id: string) => void;
@@ -142,6 +156,8 @@ export const useDeckStore = create<DeckStore>((set, get) => {
     designTab: 'template',
     showExport: false,
     showImport: false,
+    showSorter: false,
+    showFind: false,
     past: [],
     future: [],
     lastKey: null,
@@ -160,6 +176,8 @@ export const useDeckStore = create<DeckStore>((set, get) => {
     setDesignTab: (tab) => set({ designTab: tab }),
     setShowExport: (open) => set({ showExport: open }),
     setShowImport: (open) => set({ showImport: open }),
+    setShowSorter: (open) => set({ showSorter: open }),
+    setShowFind: (open) => set({ showFind: open }),
 
     updateMeta: (patch, key) =>
       commit((deck) => ({ ...deck, meta: { ...deck.meta, ...patch } }), key),
@@ -265,6 +283,23 @@ export const useDeckStore = create<DeckStore>((set, get) => {
       slides[target] = moved;
       commit((deck) => ({ ...deck, slides }));
     },
+
+    moveSlideTo: (id, index) => {
+      const slides = get().deck.slides.slice();
+      const from = slides.findIndex((slide) => slide.id === id);
+      if (from < 0) return;
+      const to = Math.max(0, Math.min(slides.length - 1, index));
+      if (from === to) return;
+      const [moved] = slides.splice(from, 1);
+      slides.splice(to, 0, moved);
+      commit((deck) => ({ ...deck, slides }));
+    },
+
+    replaceAllText: (needle, replacement, options) =>
+      commit((deck) => replaceAll(deck, needle, replacement, options)),
+
+    replaceTextMatch: (match, needle, replacement, options) =>
+      commit((deck) => replaceOne(deck, match, needle, replacement, options)),
 
     updateSlide: (id, patch, key) =>
       commit(
@@ -421,6 +456,8 @@ export const useDeckStore = create<DeckStore>((set, get) => {
         lastTime: 0,
         showExport: false,
         showImport: false,
+        showSorter: false,
+        showFind: false,
       }),
 
     newDeck: () => {
@@ -455,4 +492,16 @@ export const useDeckStore = create<DeckStore>((set, get) => {
 
 export function selectedSlide(state: DeckStore): Slide | undefined {
   return state.deck.slides.find((slide) => slide.id === state.selectedSlideId);
+}
+
+/**
+ * Final index for a slide dragged from `from` and dropped before or after the
+ * slide currently at `over`; works with moveSlideTo's splice-out semantics.
+ */
+export function slideDropIndex(
+  from: number,
+  over: number,
+  side: 'before' | 'after',
+): number {
+  return side === 'after' ? over + (from > over ? 1 : 0) : over - (from < over ? 1 : 0);
 }

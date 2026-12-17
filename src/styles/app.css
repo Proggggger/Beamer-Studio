@@ -2611,3 +2611,196 @@ button:disabled {
   border-radius: 6px;
   background: #0a0c11;
 }
+
+/* ---------------------------- Slide drag & drop --------------------------- */
+
+.rail-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rail-item.is-dragging,
+.sorter-item.is-dragging {
+  opacity: 0.4;
+}
+
+.rail-item.is-drop-before .rail-thumb {
+  box-shadow: 0 -4px 0 -1px var(--ui-accent), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.rail-item.is-drop-after .rail-thumb {
+  box-shadow: 0 4px 0 -1px var(--ui-accent), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.sorter-item.is-drop-before .sorter-thumb {
+  box-shadow: -4px 0 0 -1px var(--ui-accent), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.sorter-item.is-drop-after .sorter-thumb {
+  box-shadow: 4px 0 0 -1px var(--ui-accent), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* -------------------------------- Slide sorter ---------------------------- */
+
+.sorter-modal {
+  width: min(1120px, 94vw);
+}
+
+.sorter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(224px, 1fr));
+  gap: 18px 16px;
+  padding: 6px 18px 18px;
+  overflow-y: auto;
+}
+
+.sorter-item {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sorter-thumb {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.12s;
+}
+
+.sorter-item:hover .sorter-thumb {
+  border-color: var(--ui-border-strong);
+}
+
+.sorter-item.is-selected .sorter-thumb {
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 2px var(--ui-accent-soft), 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.sorter-thumb .bx-scale {
+  pointer-events: none;
+}
+
+.sorter-caption {
+  margin-top: 6px;
+  padding: 0 2px;
+  font-size: 11px;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sorter-item.is-selected .sorter-caption {
+  color: var(--ui-text);
+}
+
+/* ------------------------------ Find and replace -------------------------- */
+
+.find-modal {
+  width: min(720px, 94vw);
+}
+
+.find-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 18px 12px;
+}
+
+.find-controls input[type="text"] {
+  flex: 1 1 180px;
+  min-height: 30px;
+  padding: 5px 8px;
+  background: var(--ui-panel-2);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  outline: none;
+  color: var(--ui-text);
+}
+
+.find-controls input[type="text"]:focus {
+  border-color: var(--ui-accent);
+}
+
+.find-check {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.find-count {
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+.find-results {
+  flex: 1;
+  min-height: 160px;
+  max-height: 46vh;
+  margin: 0 18px;
+  overflow-y: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-panel-2);
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.find-row:last-child {
+  border-bottom: none;
+}
+
+.find-row:hover {
+  background: var(--ui-panel-3);
+}
+
+.find-jump {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ui-text);
+}
+
+.find-label {
+  font-size: 10.5px;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.find-snippet {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.find-snippet mark {
+  padding: 0 1px;
+  background: var(--ui-accent-soft);
+  color: var(--ui-text);
+  border-radius: 3px;
+}
+
+.find-empty {
+  margin: 0;
+  padding: 14px 12px;
+  text-align: center;
+}
